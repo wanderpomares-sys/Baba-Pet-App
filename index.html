@@ -1488,7 +1488,53 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
         out.innerHTML = `<div class="res neutro">${tr('Não encontrei "{0}" na lista de perigosos para {1}.<small>Isso não significa que seja seguro. Na dúvida, pergunte ao veterinário.</small>', esc(bruto), esc(sel.nome.toLowerCase()))}</div>`;
         return;
       }
-      out.innerHTML = achou.slice(0, 3).map(t => { const g = GRAV[t.gravidade] || GRAV.leve; return `<div class="res ${t.gravidade === 'grave' ? 'grave' : t.gravidade === 'moderada' ? 'mod' : 'neutro'}">${t.naoComida ? tr('Perigo') : t.gravidade === 'leve' ? tr('Evite') : tr('Não dê')}: ${esc(t.nome)}${t.gravidade === 'leve' ? '' : ' (' + g[0].toLowerCase() + ')'}<small>${esc(t.obs)}</small>${t.gravidade === 'grave' && !t.naoComida ? '' + tr('<small>Se') + ' ' + esc(p.nome) + ' ' + tr('já comeu, ligue para o veterinário agora.</small>') + '' : ''}</div>`; }).join('');
+      out.innerHTML = achou.slice(0, 3).map(t => { const g = GRAV[t.gravidade] || GRAV.leve; return `<div class="res ${t.gravidade === 'grave' ? 'grave' : t.gravidade === 'moderada' ? 'mod' : 'neutro'}">${t.naoComida ? tr('Perigo') : t.gravidade === 'leve' ? tr('Evite') : tr('Não dê')}: ${esc(t.nome)}${t.gravidade === 'leve' ? '' : ' (' + g[0].toLowerCase() + ')'}<small>${esc(t.obs)}</small>${t.gravidade === 'grave' && !t.naoComida ? '' + tr('<small>Se') + ' ' + esc(p.nome) + ' ' + tr('já comeu, ligue para o veterinário agora.</small>') + '' : ''}</div>`; }).join('') +
+        '<button class="ghost" style="width:100%;margin-top:10px" data-act="bibshare">' + tr('Compartilhar este alerta') + '</button>';
+      window.__bibUlt = { t: achou[0], esp: sel.nome, emoji: sel.emoji || '' };
+    },
+    async bibshare() {
+      const u = window.__bibUlt; if (!u || !u.t) return;
+      const t = u.t, grave = t.gravidade === 'grave', mod = t.gravidade === 'moderada';
+      const selo = t.naoComida ? tr('PERIGO') : grave ? tr('NÃO PODE') : mod ? tr('NÃO DÊ') : tr('EVITE');
+      const cor = grave ? '#d71920' : mod ? '#e07a00' : '#6b7280';
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+      const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d'), fam = '"Poppins","Segoe UI",system-ui,-apple-system,sans-serif';
+      const quebra = (txt, maxW) => { const ws = String(txt).split(/\s+/), ls = []; let l = ''; ws.forEach(w => { const x = l ? l + ' ' + w : w; if (g.measureText(x).width <= maxW || !l) l = x; else { ls.push(l); l = w; } }); if (l) ls.push(l); return ls; };
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#fff7ee'); gr.addColorStop(1, '#ffe1cc'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.fillStyle = '#7a4b2a'; g.font = '700 50px ' + fam; g.fillText(tr('Posso dar...?'), W / 2, 120);
+      g.fillStyle = '#8b6b55'; g.font = '600 42px ' + fam; g.fillText((u.emoji ? u.emoji + ' ' : '') + tr('Para {0}', u.esp.toLowerCase()), W / 2, 185);
+      let fs = 130, ls;
+      for (; fs >= 56; fs -= 6) { g.font = '800 ' + fs + 'px ' + fam; ls = quebra(t.nome, 900); if (ls.length <= 2 && ls.every(x => g.measureText(x).width <= 900)) break; }
+      g.fillStyle = '#3b2a1e'; ls.forEach((x, i) => g.fillText(x, W / 2, 360 + i * (fs * 1.1)));
+      const yS = 360 + (ls.length - 1) * fs * 1.1 + 225;
+      g.save(); g.translate(W / 2, yS); g.rotate(-0.16);
+      let sf = 170; g.font = '800 ' + sf + 'px ' + fam; while (g.measureText(selo).width > 700 && sf > 60) { sf -= 6; g.font = '800 ' + sf + 'px ' + fam; }
+      const sw = Math.max(520, g.measureText(selo).width + 120), sh = sf + 110;
+      g.fillStyle = 'rgba(255,255,255,.82)'; g.beginPath(); g.roundRect ? g.roundRect(-sw / 2, -sh / 2, sw, sh, 28) : g.rect(-sw / 2, -sh / 2, sw, sh); g.fill();
+      g.strokeStyle = cor; g.lineWidth = 16; g.beginPath(); g.roundRect ? g.roundRect(-sw / 2, -sh / 2, sw, sh, 28) : g.rect(-sw / 2, -sh / 2, sw, sh); g.stroke();
+      g.lineWidth = 5; g.beginPath(); g.roundRect ? g.roundRect(-sw / 2 + 24, -sh / 2 + 24, sw - 48, sh - 48, 16) : g.rect(-sw / 2 + 24, -sh / 2 + 24, sw - 48, sh - 48); g.stroke();
+      g.fillStyle = cor; g.textBaseline = 'middle'; g.fillText(selo, 0, 8); g.restore();
+      g.textBaseline = 'alphabetic';
+      let y = yS + sh / 2 + 110;
+      g.fillStyle = '#5b4636'; g.font = '500 38px ' + fam;
+      let ob = String(t.obs || ''); if (ob.length > 150) ob = ob.slice(0, 147).replace(/\s+\S*$/, '') + '…';
+      quebra(ob, 900).slice(0, 3).forEach((x, i) => g.fillText(x, W / 2, y + i * 50));
+      if (grave && !t.naoComida) { g.fillStyle = cor; g.font = '700 40px ' + fam; g.fillText(tr('Se já comeu, ligue para o veterinário agora.'), W / 2, 1115); }
+      g.fillStyle = '#7a4b2a'; g.font = '800 54px ' + fam; g.fillText('🐾 Babá do Pet', W / 2, 1205);
+      g.font = '600 44px ' + fam; g.fillText('babadopet.com.br', W / 2, 1262);
+      g.fillStyle = '#9a8070'; g.font = '500 28px ' + fam; g.fillText(tr('Informação geral, não substitui o veterinário.'), W / 2, 1315);
+      const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      if (!blob) { aviso(tr('Não consegui criar a imagem.')); return; }
+      const txt = tr('Posso dar {0} para {1}? {2}! Confira no Babá do Pet, grátis:', t.nome, u.esp.toLowerCase(), selo) + ' https://babadopet.com.br/?utm_source=app&utm_medium=compartilhar_alerta';
+      const f = new File([blob], 'baba-do-pet-alerta.png', { type: 'image/png' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: tr('Babá do Pet'), text: txt }); track('compartilhar_alerta', { grav: t.gravidade || '' }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'baba-do-pet-alerta.png';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      aviso(tr('Imagem salva. Envie para quem tem pet!')); track('compartilhar_alerta', { grav: t.gravidade || '', via: 'download' });
     },
     pet(id) { S.ativo = id; bibEsp = undefined; salvar(); render(); },
     fechar() { fechar(); },
