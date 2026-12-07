@@ -4,15 +4,10 @@
     "target": {
       "namespace": "android_app",
       "package_name": "br.com.babadopet.twa",
-      "sha256_cert_fingerprints": ["D3:97:EF:B0:22:DF:6E:C2:14:38:97:DE:89:AC:FF:BF:C8:42:25:E6:7A:9B:8C:A2:9D:39:27:28:4B:BA:49:59"]
-    }
-  },
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "br.com.babadopet.app",
-      "sha256_cert_fingerprints": ["D3:97:EF:B0:22:DF:6E:C2:14:38:97:DE:89:AC:FF:BF:C8:42:25:E6:7A:9B:8C:A2:9D:39:27:28:4B:BA:49:59"]
+      "sha256_cert_fingerprints": [
+        "D7:D6:08:BE:46:16:25:78:97:EB:66:F2:8C:24:BB:81:85:70:65:2D:F2:31:B1:02:27:8F:40:07:96:FC:D6:F5",
+        "D3:97:EF:B0:22:DF:6E:C2:14:38:97:DE:89:AC:FF:BF:C8:42:25:E6:7A:9B:8C:A2:9D:39:27:28:4B:BA:49:59"
+      ]
     }
   }
 ]
