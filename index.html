@@ -1174,6 +1174,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
     else if (promptInstalacao) corpo = '' + tr('O navegador ainda não tem o app instalado neste celular. Toque no botão para instalar.') + '<div class="acoes" style="margin-top:12px"><button class="btn" data-act="instalar">' + tr('Instalar o app') + '</button></div>';
     else if (ios) corpo = '' + tr('No iPhone, abra este endereço no Safari, toque em Compartilhar e escolha <b>Adicionar à Tela de Início</b>.') + '';
     else corpo = '' + tr('O navegador não está oferecendo a instalação agora. Isso costuma significar que o app <b>já está instalado</b> neste celular, mesmo sem ícone na tela inicial.<br><br><b>Para achar:</b> deslize para cima na tela inicial e busque "Babá do Pet" (ou "Babá Pet App", "Babapetapp" ou "Baby Pet", se instalou antes da troca de nome), ou abra <b>Configurações, Apps</b> e procure por ele.<br><br><b>Para instalar de novo:</b> desinstale o app em Configurações, Apps. Depois volte aqui, e o botão de instalar aparece.') + '';
+    if (!standalone && !ios) corpo += '<div class="acoes" style="margin-top:12px"><a class="btn" style="text-decoration:none;text-align:center" href="https://play.google.com/store/apps/details?id=br.com.babadopet.twa" target="_blank" rel="noopener">' + tr('Baixar na Google Play') + '</a></div>';
     return `<div class="glass card" style="margin-top:12px">${cardTit('📲', tr('Instalar no celular'))}<div class="peq" style="margin-top:6px">${corpo}</div></div>`;
   }
 
