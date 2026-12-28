@@ -227,6 +227,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .boas-linha select,.boas-linha input{min-width:0;padding:10px;border-radius:12px;border:1px solid var(--line,#cfe9e4);font:inherit;font-size:15px;background:#fff}
 .boas-linha select{max-width:38vw}
 #boasres .res{margin-top:10px}
+.boas-linha .btn{filter:hue-rotate(-150deg) saturate(1.15)} /* laranja: botão de conferir alimento, diferente do Cadastrar */
 .boas img{height:min(240px,26vh);width:auto;max-width:72%;display:block;margin:0 auto 6px}
 .boas p{color:var(--ink2);margin:8px auto 16px;max-width:28ch;font-size:18px}
 .boas h1{font-size:30px}
@@ -1325,7 +1326,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
      NÃO é conta na nuvem, NÃO recupera por e-mail e NÃO criptografa os dados guardados:
      serve para outras pessoas que peguem o celular não abrirem o app. A biometria usa o
      desbloqueio do próprio aparelho (WebAuthn) apenas para liberar a tela. */
-  const APP_V = '0.50';
+  const APP_V = '0.51';
   const LOCK_KEY = 'babypet.lock', LOCK_F = 'babypet.lock.f', LOCK_REL = 2 * 60000;
   let lockAberto = false, lockModo = 'entrar', lockOcultoEm = 0, bioOk = false;
   const lockCfg = () => { try { const c = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); return c && c.salt && c.hash ? c : null; } catch (e) { return null; } };
