@@ -864,7 +864,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
     </div>
     <div class="glass streak"><span class="n">${st}</span><div>${tr('<b>{0} cuidando</b><small>', plural(st, tr('dia'), tr('dias')))}${S.streak.ultimo === hoje() ? tr('Hoje já tem registro. Parabéns!') : st ? tr('Registre algo hoje para manter a sequência.') : tr('Registre algo hoje para começar.')}</small></div></div>
     ${cartaoAgendaInicio(p)}
-    <button class="item" style="margin-top:12px" data-act="tab:biblioteca"><div class="ic">${icone('biblioteca')}</div><div class="tx"><b>${bibDoPet(p) ? tr('Guia do {0}', esc(bibDoPet(p).nome.toLowerCase())) : tr('Biblioteca de espécies')}</b><small>${tr('Cuidados, alimentos perigosos e "Posso dar...?"')}</small></div><span class="dir">›</span></button>
+    <button class="item" style="margin-top:12px" data-act="tab:biblioteca"><div class="ic">${icone('biblioteca')}</div><div class="tx"><b>${bibDoPet(p) ? tr('Guia do {0}', esc(bibDoPet(p).guia || bibDoPet(p).nome.toLowerCase())) : tr('Biblioteca de espécies')}</b><small>${tr('Cuidados, alimentos perigosos e "Posso dar...?"')}</small></div><span class="dir">›</span></button>
     <button class="item" style="margin-top:12px" data-act="tab:album"><div class="ic">📸</div><div class="tx">${tr('<b>Álbum de {0}</b><small>Fotos e vídeos fofos, só neste aparelho</small>', esc(p.nome))}</div><span class="dir">›</span></button>
     <button class="item" style="margin-top:12px" data-act="tab:alarmes"><div class="ic">⏰</div><div class="tx">${tr('<b>Alarmes</b><small>Ração, remédio, treino e passeio</small>')}</div><span class="dir">›</span></button>
     ${jogoCartaoInicio()}

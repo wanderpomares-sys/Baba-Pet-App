@@ -1431,7 +1431,7 @@
    ]
   },
   {
-   "id": "srd-cao",
+   "id": "srd-cao", "guia": "vira-lata",
    "nome": "Vira-lata (SRD)",
    "emoji": "🐶",
    "grupo": "Cães",
@@ -2181,7 +2181,7 @@
    ]
   },
   {
-   "id": "srd-gato",
+   "id": "srd-gato", "guia": "gato sem raça definida",
    "nome": "Vira-lata (SRD)",
    "emoji": "🐱",
    "grupo": "Gatos",
