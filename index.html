@@ -669,7 +669,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
         <div class="boas-linha"><select id="boasesp" aria-label="${tra('Animal')}">${boasOpcoes()}</select><input id="boasq" type="text" placeholder="${tra('Ex.: uva, chocolate')}" aria-label="${tra('Alimento')}" autocomplete="off" autocapitalize="none"><button class="btn sm" data-act="boascheck">${tr('Ver')}</button></div>
         <div id="boasres" aria-live="polite"></div></div>
       <button class="ghost" style="margin-top:12px" data-act="entrardemo">${tr('🏪 Tem pet shop ou clínica? Veja a demonstração')}</button>
-      <p class="peq" style="margin-top:14px;text-align:center">🌐 <button class="ghost sm" data-act="idioma:${LANG === 'en' ? 'pt' : 'en'}">${LANG === 'en' ? 'Português' : 'English'}</button></p></section>`;
+      <p class="peq" style="margin-top:14px;text-align:center">🌐 <button class="ghost sm" data-act="idioma:${LANG === 'en' ? 'pt' : 'en'}">${LANG === 'en' ? 'Português' : 'English'}</button>${LANG === 'en' ? '' : ' · <a href="/pode-comer/">O que o pet pode comer?</a>'}</p></section>`;
   }
 
   /* A mascote muda de pose conforme a situação do pet */
@@ -1326,7 +1326,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
      NÃO é conta na nuvem, NÃO recupera por e-mail e NÃO criptografa os dados guardados:
      serve para outras pessoas que peguem o celular não abrirem o app. A biometria usa o
      desbloqueio do próprio aparelho (WebAuthn) apenas para liberar a tela. */
-  const APP_V = '0.51';
+  const APP_V = '0.52';
   const LOCK_KEY = 'babypet.lock', LOCK_F = 'babypet.lock.f', LOCK_REL = 2 * 60000;
   let lockAberto = false, lockModo = 'entrar', lockOcultoEm = 0, bioOk = false;
   const lockCfg = () => { try { const c = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); return c && c.salt && c.hash ? c : null; } catch (e) { return null; } };
