@@ -220,10 +220,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 #toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 
 /* boas-vindas */
-.boas{text-align:center;padding:26px 8px}
-.boas img{height:min(320px,40vh);width:auto;max-width:72%;display:block;margin:0 auto 6px}
-.boas p{color:var(--ink2);margin:10px auto 22px;max-width:28ch;font-size:20px}
-.boas h1{font-size:36px}
+.boas{text-align:center;padding:16px 8px}
+.boas-posso{margin:16px auto 0;max-width:440px;text-align:left;padding:14px}
+.boas-posso h3{margin:0 0 8px;font-size:18px}.boas-posso h3 small{font-weight:500;color:var(--ink2);font-size:13px}
+.boas-linha{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.boas-linha select,.boas-linha input{min-width:0;padding:10px;border-radius:12px;border:1px solid var(--line,#cfe9e4);font:inherit;font-size:15px;background:#fff}
+.boas-linha select{max-width:38vw}
+#boasres .res{margin-top:10px}
+.boas img{height:min(240px,26vh);width:auto;max-width:72%;display:block;margin:0 auto 6px}
+.boas p{color:var(--ink2);margin:8px auto 16px;max-width:28ch;font-size:18px}
+.boas h1{font-size:30px}
 
 .parceiro{margin-top:12px;border-color:#FFC92F;border-width:1.5px}
 .parceiro p{margin:2px 0 0}
@@ -381,7 +387,7 @@ const LANG_DET = (() => { const l = (navigator.languages && navigator.languages[
 const LANG_ASK = (() => { try { const s = localStorage.getItem('babypet.lang'); if (s === 'pt' || s === 'en') return false;
   let tem = false; try { const j = JSON.parse(localStorage.getItem('babypet.v1') || 'null'); tem = !!(j && Array.isArray(j.pets) && j.pets.length); } catch (e) {}
   if (tem || /[?&]demo\b/.test(location.search)) { localStorage.setItem('babypet.lang', 'pt'); return false; }
-  return true; } catch (e) { return false; } })();
+  return false; /* v0.50: sem tela de idioma; segue o idioma do celular e o botão do rodapé troca */ } catch (e) { return false; } })();
 const LANG = (() => {
   try { const s = localStorage.getItem('babypet.lang'); if (s === 'pt' || s === 'en') return s; } catch (e) {}
   const l = (navigator.languages && navigator.languages[0]) || navigator.language || 'pt-BR';
@@ -557,6 +563,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
     return DEMO && !d.pets.length ? semear() : d;
   }
   let S = carregar();
+  window.IG_WAIT = () => !S.pets.length; /* v0.50: guia de instalar só depois do primeiro pet */
   function salvar() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { aviso(tr('Não deu para salvar. O armazenamento do aparelho pode estar cheio.')); }
@@ -643,11 +650,23 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
       <button class="chip add" data-act="addpet">${tr('+ Pet')}</button></div>`;
   }
 
+  /* v0.50: Posso dar...? na tela de boas-vindas (sem pet cadastrado) */
+  let boasEspSel = 'cao';
+  const boasEsp = () => { const e = bibPorId(boasEspSel); const m = { cao: 'cao', gato: 'gato' }; return m[boasEspSel] || (e && ({ 'Aves': 'ave', 'Répteis': 'reptil', 'Peixes de água doce': 'peixe' })[e.grupo]) || 'cao'; };
+  function boasOpcoes() {
+    const top = ['cao', 'gato'].map(id => bibPorId(id)).filter(Boolean);
+    const resto = BIB.especies.filter(e => e.id !== 'cao' && e.id !== 'gato');
+    const op = e => `<option value="${esc(e.id)}" ${e.id === boasEspSel ? 'selected' : ''}>${esc((e.emoji ? e.emoji + ' ' : '') + e.nome)}</option>`;
+    return top.map(op).join('') + (resto.length ? `<optgroup label="${tra('Outros animais')}">${resto.map(op).join('')}</optgroup>` : '');
+  }
   function telaBoasVindas() {
     return `<section class="boas"><img src="${IMG.cuidadora}" alt="${tra('Babá, a cuidadora do app')}">
       <h1>${tr('Oi! Eu sou a Babá')}</h1>
       <p>${tr('Vou te ajudar a cuidar do seu pet: vacinas, ração, peso e gastos num lugar só.')}</p>
       <button class="btn" data-act="addpet">${tr('Cadastrar meu pet')}</button>
+      <div class="glass card boas-posso"><h3>${tr('Posso dar...?')} <small>${tr('teste sem cadastro')}</small></h3>
+        <div class="boas-linha"><select id="boasesp" aria-label="${tra('Animal')}">${boasOpcoes()}</select><input id="boasq" type="text" placeholder="${tra('Ex.: uva, chocolate')}" aria-label="${tra('Alimento')}" autocomplete="off" autocapitalize="none"><button class="btn sm" data-act="boascheck">${tr('Ver')}</button></div>
+        <div id="boasres" aria-live="polite"></div></div>
       <button class="ghost" style="margin-top:12px" data-act="entrardemo">${tr('🏪 Tem pet shop ou clínica? Veja a demonstração')}</button>
       <p class="peq" style="margin-top:14px;text-align:center">🌐 <button class="ghost sm" data-act="idioma:${LANG === 'en' ? 'pt' : 'en'}">${LANG === 'en' ? 'Português' : 'English'}</button></p></section>`;
   }
@@ -698,6 +717,21 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
     if (e && e.vacinas && e.vacinas.nota) return e.vacinas.nota;
     if (m === 'rotina') return tr('O calendário exato é definido pelo veterinário.');
     return tr('Vacinas e vermífugos variam muito de uma espécie para outra, e aplicar o que não é indicado pode fazer mal. Converse com um veterinário que conheça a espécie do seu pet antes de registrar ou aplicar qualquer coisa. Use esta aba para anotar consultas, exames e tratamentos indicados.');
+  }
+  function bibVerificar(sel, campo, out) {
+      if (!sel || !campo || !out) return;
+      const pv = S.pets.length ? petAtivo() : null;
+      const bruto = campo.value.trim(), q = norm(bruto);
+      if (q.length < 3) { out.innerHTML = '<div class="res neutro">' + tr('Digite pelo menos 3 letras.') + '</div>'; return; }
+      const achou = sel.toxicos.filter(t => [t.nome].concat(t.apelidos || []).some(n => { const m = norm(n); return m.includes(q) || (m.length >= 4 && q.includes(m)); }))
+        .sort((a, b) => (GRAV[a.gravidade] || GRAV.leve)[2] - (GRAV[b.gravidade] || GRAV.leve)[2]);
+      if (!achou.length) {
+        out.innerHTML = `<div class="res neutro">${tr('Não encontrei "{0}" na lista de perigosos para {1}.<small>Isso não significa que seja seguro. Na dúvida, pergunte ao veterinário.</small>', esc(bruto), esc(sel.nome.toLowerCase()))}</div>`;
+        return;
+      }
+      out.innerHTML = achou.slice(0, 3).map(t => { const g = GRAV[t.gravidade] || GRAV.leve; return `<div class="res ${t.gravidade === 'grave' ? 'grave' : t.gravidade === 'moderada' ? 'mod' : 'neutro'}">${t.naoComida ? tr('Perigo') : t.gravidade === 'leve' ? tr('Evite') : tr('Não dê')}: ${esc(t.nome)}${t.gravidade === 'leve' ? '' : ' (' + g[0].toLowerCase() + ')'}<small>${esc(t.obs)}</small>${t.gravidade === 'grave' && !t.naoComida ? '' + (pv ? tr('<small>Se') + ' ' + esc(pv.nome) + ' ' + tr('já comeu, ligue para o veterinário agora.</small>') : tr('<small>Se ele já comeu, ligue para o veterinário agora.</small>')) + '' : ''}</div>`; }).join('') +
+        '<button class="ghost" style="width:100%;margin-top:10px" data-act="bibshare">' + tr('Compartilhar este alerta') + '</button>';
+      window.__bibUlt = { t: achou[0], esp: sel.nome, emoji: sel.emoji || '' };
   }
   function bibAtual(p) { return bibEsp !== undefined ? bibPorId(bibEsp) : bibDoPet(p); }
 
@@ -1291,7 +1325,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
      NÃO é conta na nuvem, NÃO recupera por e-mail e NÃO criptografa os dados guardados:
      serve para outras pessoas que peguem o celular não abrirem o app. A biometria usa o
      desbloqueio do próprio aparelho (WebAuthn) apenas para liberar a tela. */
-  const APP_V = '0.49';
+  const APP_V = '0.50';
   const LOCK_KEY = 'babypet.lock', LOCK_F = 'babypet.lock.f', LOCK_REL = 2 * 60000;
   let lockAberto = false, lockModo = 'entrar', lockOcultoEm = 0, bioOk = false;
   const lockCfg = () => { try { const c = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); return c && c.salt && c.hash ? c : null; } catch (e) { return null; } };
@@ -1481,19 +1515,13 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
       }
     },
     bibcheck() {
-      const p = petAtivo(), sel = bibAtual(p), campo = $('#bibq'), out = $('#bibres');
-      if (!sel || !campo || !out) return;
-      const bruto = campo.value.trim(), q = norm(bruto);
-      if (q.length < 3) { out.innerHTML = '<div class="res neutro">' + tr('Digite pelo menos 3 letras.') + '</div>'; return; }
-      const achou = sel.toxicos.filter(t => [t.nome].concat(t.apelidos || []).some(n => { const m = norm(n); return m.includes(q) || (m.length >= 4 && q.includes(m)); }))
-        .sort((a, b) => (GRAV[a.gravidade] || GRAV.leve)[2] - (GRAV[b.gravidade] || GRAV.leve)[2]);
-      if (!achou.length) {
-        out.innerHTML = `<div class="res neutro">${tr('Não encontrei "{0}" na lista de perigosos para {1}.<small>Isso não significa que seja seguro. Na dúvida, pergunte ao veterinário.</small>', esc(bruto), esc(sel.nome.toLowerCase()))}</div>`;
-        return;
-      }
-      out.innerHTML = achou.slice(0, 3).map(t => { const g = GRAV[t.gravidade] || GRAV.leve; return `<div class="res ${t.gravidade === 'grave' ? 'grave' : t.gravidade === 'moderada' ? 'mod' : 'neutro'}">${t.naoComida ? tr('Perigo') : t.gravidade === 'leve' ? tr('Evite') : tr('Não dê')}: ${esc(t.nome)}${t.gravidade === 'leve' ? '' : ' (' + g[0].toLowerCase() + ')'}<small>${esc(t.obs)}</small>${t.gravidade === 'grave' && !t.naoComida ? '' + tr('<small>Se') + ' ' + esc(p.nome) + ' ' + tr('já comeu, ligue para o veterinário agora.</small>') + '' : ''}</div>`; }).join('') +
-        '<button class="ghost" style="width:100%;margin-top:10px" data-act="bibshare">' + tr('Compartilhar este alerta') + '</button>';
-      window.__bibUlt = { t: achou[0], esp: sel.nome, emoji: sel.emoji || '' };
+      const p = petAtivo(); bibVerificar(bibAtual(p), $('#bibq'), $('#bibres'));
+    },
+    boascheck() {
+      const s = $('#boasesp'); if (s) boasEspSel = s.value;
+      const sel = bibPorId(boasEspSel), campo = $('#boasq');
+      bibVerificar(sel, campo, $('#boasres'));
+      if (sel && campo && campo.value.trim().length >= 3) track('posso_boas', { esp: String(boasEspSel).slice(0, 30) });
     },
     async bibshare() {
       const u = window.__bibUlt; if (!u || !u.t) return;
@@ -1815,7 +1843,11 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
   };
 
   function formPet(p) {
-    abrirFolha({ titulo: p ? tr('Editar pet') : tr('Novo pet'), ok: p ? tr('Salvar') : tr('Cadastrar'), campos: [
+    const rapido = !p && !S.pets.length; /* v0.50: primeiro pet = só nome e espécie; o resto se completa depois */
+    abrirFolha({ titulo: p ? tr('Editar pet') : tr('Novo pet'), ok: p ? tr('Salvar') : tr('Cadastrar'),
+      aviso: rapido ? tr('Só o nome e a espécie. Raça, foto e nascimento você completa depois.') : '', campos: rapido ? [
+      { name: 'nome', label: tr('Nome'), req: true },
+      { name: 'especie', label: tr('Espécie'), type: 'select', options: ESPECIES, value: boasEsp() }] : [
       { name: 'nome', label: tr('Nome'), value: p && p.nome, req: true },
       { name: 'especie', label: tr('Espécie'), type: 'select', options: ESPECIES, value: p ? p.especie : 'cao' },
       { name: 'raca', label: tr('Raça ou tipo (importante para o guia)'), value: p && p.raca, ph: tr('Ex.: chinchila, calopsita, jabuti') },
@@ -1828,16 +1860,17 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
         delete S.planos[p.id]; midiaApagarPet(p.id).catch(() => {}); S.ativo = S.pets[0] ? S.pets[0].id : null;
       }),
       async aoSalvar(d, form) {
-        const arq = form.elements.foto.files[0];
+        const arq = form.elements.foto && form.elements.foto.files[0];
         let foto = (p && p.foto) || null, falhou = false;
         if (arq) {
           try { foto = await reduzir(arq, 256); }
           catch (e) { falhou = true; track('foto_falha', { tipo: (arq.type || (arq.name.split('.').pop() || '')).slice(0, 20), kb: Math.round(arq.size / 1024) }); }
         }
-        const dados = { nome: d.nome.trim(), especie: d.especie, raca: d.raca.trim(), sexo: d.sexo, nasc: d.nasc || null, foto };
+        const dados = { nome: d.nome.trim(), especie: d.especie, raca: (d.raca || '').trim(), sexo: d.sexo || '', nasc: d.nasc || null, foto };
         if (p) Object.assign(p, dados);
         else { const novo = Object.assign({ id: uid() }, dados); S.pets.push(novo); S.ativo = novo.id; tab = 'inicio'; }
         salvar();
+        if (rapido) setTimeout(() => { try { if ($('#sheet-root').innerHTML.trim()) return; introPrimeiro = true; sessionStorage.setItem('babypet.intro.s', '1'); const j = introLer(); j.n = (j.n || 0) + 1; introGravar(j); introNaSessao = true; track('intro_vista', { n: j.n, depois: 1 }); introMostrar(); } catch (e) {} }, 500);
         if (falhou) setTimeout(() => aviso(tr('Salvei sem a foto: não consegui ler esse arquivo. Tente outra imagem (JPG ou PNG) ou tire um print da foto.'), 7000), 50);
       } });
   }
@@ -2282,7 +2315,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
 
   /* ---------- apresentação da Babá (primeiras 5 aberturas) ---------- */
   const INTRO_KEY = 'babypet.intro', INTRO_MAX = 5;
-  let introNaSessao = false;
+  let introNaSessao = false, introPrimeiro = false;
   const introLer = () => { try { const j = JSON.parse(localStorage.getItem(INTRO_KEY) || 'null'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } };
   const introGravar = j => { try { localStorage.setItem(INTRO_KEY, JSON.stringify(j)); } catch (e) {} };
   function introMostrar() {
@@ -2291,14 +2324,15 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
       ['⏰', tr('Alarmes'), tr('comida, remédio e treino, com sons e avisos fofos')], ['📸', tr('Álbum'), tr('fotos e vídeos do seu pet')], ['📚', tr('Biblioteca'), tr('cuidados e o que ele pode ou não comer')], ['🧩', tr('Quebra-cabeça'), tr('com as fotos do seu pet e bichinhos exóticos')]];
     $('#sheet-root').innerHTML = `<div class="veu" data-act="fechar"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${tra('Conheça o app')}" style="max-height:88vh;overflow:auto">
       <img src="${sur('rindo')}" alt="" style="width:112px;height:112px;object-fit:contain;display:block;margin:0 auto"><h2 style="text-align:center">${tr('Oi! Eu sou a Babá 👋')}</h2>
-      <p class="peq" style="text-align:center;margin:0 0 12px">${tr('Eu ajudo você a cuidar do seu pet em um só lugar.')} ${tem ? '' + tr('Role a tela do <b>Início</b> para baixo e você encontra:') + '' : '' + tr('Cadastre seu pet e depois role a tela do <b>Início</b> para baixo. Você vai encontrar:') + ''}</p>
+      <p class="peq" style="text-align:center;margin:0 0 12px">${tr('Eu ajudo você a cuidar do seu pet em um só lugar.')} ${tem ? '' + tr('Role a tela do <b>Início</b> para baixo e você encontra:') + (introPrimeiro ? ' ' + tr('Para completar raça, foto e nascimento, toque no nome do pet lá em cima.') : '') + '' : '' + tr('Cadastre seu pet e depois role a tela do <b>Início</b> para baixo. Você vai encontrar:') + ''}</p>
       <div class="lista">${lista.map(([i, t, d]) => `<div class="item" style="cursor:default"><div class="ic">${i}</div><div class="tx"><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
       <div class="rodape"><button class="btn full" type="button" data-act="introok">${tem ? tr('Entendi, vamos lá') : tr('Entendi')}</button></div></div>`;
   }
   function introAuto() {
     try {
       if (DEMO || travado() || $('#sheet-root').innerHTML.trim()) return;
-      const j = introLer(); if ((j.n || 0) >= INTRO_MAX && S.pets.length) return; /* sem pet cadastrado, a apresentação aparece a cada abertura */
+      if (!S.pets.length) return; /* v0.50: sem pet, nada abre por cima das boas-vindas; a apresentação vem depois do primeiro cadastro */
+      const j = introLer(); if ((j.n || 0) >= INTRO_MAX) return;
       if (sessionStorage.getItem('babypet.intro.s')) return;
       sessionStorage.setItem('babypet.intro.s', '1');
       j.n = (j.n || 0) + 1; introGravar(j); introNaSessao = true;
@@ -2706,6 +2740,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
     if (e.key === 'Enter' && e.target && e.target.id === 'lockpw') { e.preventDefault(); acoes.lockentrar(); }
     if (e.key === 'Enter' && e.target && (e.target.id === 'lockrc' || e.target.id === 'lockpw2')) { e.preventDefault(); acoes.lockredefinir(); }
     if (e.key === 'Enter' && e.target && e.target.id === 'bibq') { e.preventDefault(); acoes.bibcheck(); }
+    if (e.key === 'Enter' && e.target && e.target.id === 'boasq') { e.preventDefault(); acoes.boascheck(); }
     if (e.key === 'Enter' && e.target && e.target.id === 'bibbusca') { e.preventDefault(); acoes.bibbuscar(); }
   });
 
@@ -2760,7 +2795,7 @@ const IMG = {"cuidadora": "data:image/webp;base64,UklGRgyVAABXRUJQVlA4WAoAAAAQAA
     if (j && Array.isArray(j.eventos)) { EVENTOS = j.eventos.map(evValido).filter(Boolean); EV_DATA = typeof j.atualizado === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.atualizado) ? j.atualizado : ''; if (tab === 'agenda') render(); }
   }).catch(() => {});
   fetch(LANG === 'en' ? 'biblioteca.en.json' : 'biblioteca.json').then(r => r.ok ? r.json() : null).then(j => {
-    if (j && Array.isArray(j.especies) && j.especies.length && (j.versao || 0) >= (BIB_PADRAO.versao || 0)) { BIB = bibResolver(j); if (tab === 'biblioteca') render(); }
+    if (j && Array.isArray(j.especies) && j.especies.length && (j.versao || 0) >= (BIB_PADRAO.versao || 0)) { BIB = bibResolver(j); if (tab === 'biblioteca') render(); else if (!S.pets.length && !(($('#boasq') || {}).value)) render(); }
   }).catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

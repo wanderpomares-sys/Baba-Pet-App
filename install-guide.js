@@ -222,6 +222,7 @@
     try {
       if (standalone()) { setDone(); barHide(); return; }
       if (isDone() || ST.snooze) return;
+      if (typeof window.IG_WAIT === 'function' && window.IG_WAIT()) return; /* o app pede para esperar (ex.: antes do primeiro cadastro) */
       if (document.getElementById('igbar') || document.getElementById('igmod')) return;
       var ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
       if (document.hidden) return;
